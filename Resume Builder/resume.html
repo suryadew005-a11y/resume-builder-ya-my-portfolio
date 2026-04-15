@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeCraft | Professional Resume Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body { background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- Input Panel --- */
+        .editor-side {
+            width: 40%;
+            padding: 2rem;
+            overflow-y: auto;
+            background: var(--white);
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.05);
+        }
+
+        h2 { margin-bottom: 1.5rem; color: var(--primary); }
+        .section-box { background: #f1f5f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase; }
+        input, textarea {
+            width: 100%; padding: 0.75rem; margin-bottom: 1rem;
+            border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.9rem;
+        }
+
+        .btn-download {
+            background: var(--primary); color: white; border: none;
+            padding: 1rem 2rem; border-radius: 5px; cursor: pointer;
+            font-weight: bold; width: 100%; transition: 0.3s;
+        }
+        .btn-download:hover { background: #1d4ed8; }
+
+        /* --- Preview Panel --- */
+        .preview-side {
+            width: 60%;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            overflow-y: auto;
+            background: #cbd5e1;
+        }
+
+        #resume-template {
+            width: 210mm; /* A4 Width */
+            min-height: 297mm;
+            background: white;
+            padding: 2rem;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        /* --- Resume Styling --- */
+        .res-header { border-bottom: 2px solid var(--primary); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .res-name { font-size: 2.5rem; font-weight: 700; color: #000; }
+        .res-contact { font-size: 0.9rem; color: #64748b; margin-top: 5px; }
+        .res-section-title { 
+            font-size: 1.2rem; font-weight: 700; color: var(--primary); 
+            text-transform: uppercase; margin-top: 1.5rem; border-bottom: 1px solid #e2e8f0;
+        }
+        .entry { margin-top: 1rem; }
+        .entry-title { font-weight: 700; font-size: 1rem; }
+        .entry-subtitle { font-style: italic; color: #475569; }
+        .res-skills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+        .skill-tag { background: #e2e8f0; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="editor-side">
+        <h2>Resume Editor</h2>
+        
+        <div class="section-box">
+            <label>Personal Details</label>
+            <input type="text" id="inName" placeholder="Full Name" oninput="update()">
+            <input type="email" id="inEmail" placeholder="Email Address" oninput="update()">
+            <input type="text" id="inPhone" placeholder="Phone Number" oninput="update()">
+            <input type="text" id="inLink" placeholder="LinkedIn URL" oninput="update()">
+        </div>
+
+        <div class="section-box">
+            <label>Experience</label>
+            <input type="text" id="inJob" placeholder="Job Title" oninput="update()">
+            <input type="text" id="inComp" placeholder="Company Name" oninput="update()">
+            <textarea id="inExpDesc" placeholder="Key Responsibilities..." rows="4" oninput="update()"></textarea>
+        </div>
+
+        <div class="section-box">
+            <label>Education</label>
+            <input type="text" id="inDeg" placeholder="Degree (e.g. B.Tech CS)" oninput="update()">
+            <input type="text" id="inUni" placeholder="University Name" oninput="update()">
+        </div>
+
+        <div class="section-box">
+            <label>Skills (Comma separated)</label>
+            <input type="text" id="inSkills" placeholder="Java, Python, React..." oninput="update()">
+        </div>
+
+        <button class="btn-download" onclick="downloadPDF()">Download PDF</button>
+    </div>
+
+    <div class="preview-side">
+        <div id="resume-template">
+            <div class="res-header">
+                <div class="res-name" id="outName">John Doe</div>
+                <div class="res-contact">
+                    <span id="outEmail">email@example.com</span> | 
+                    <span id="outPhone">+91 9876543210</span>
+                </div>
+                <div class="res-contact" id="outLink">linkedin.com/in/username</div>
+            </div>
+
+            <div class="res-section-title">Professional Experience</div>
+            <div class="entry">
+                <div class="entry-title" id="outJob">Senior Developer</div>
+                <div class="entry-subtitle" id="outComp">Tech Solutions Inc.</div>
+                <p id="outExpDesc" style="font-size: 0.9rem; margin-top: 5px;">Describe your impact here...</p>
+            </div>
+
+            <div class="res-section-title">Education</div>
+            <div class="entry">
+                <div class="entry-title" id="outDeg">Bachelor of Technology</div>
+                <div class="entry-subtitle" id="outUni">Global University</div>
+            </div>
+
+            <div class="res-section-title">Technical Skills</div>
+            <div class="res-skills" id="outSkills">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        function update() {
+            // Personal Info
+            document.getElementById('outName').innerText = document.getElementById('inName').value || "John Doe";
+            document.getElementById('outEmail').innerText = document.getElementById('inEmail').value || "email@example.com";
+            document.getElementById('outPhone').innerText = document.getElementById('inPhone').value || "+91 0000000000";
+            document.getElementById('outLink').innerText = document.getElementById('inLink').value || "linkedin.com/in/user";
+
+            // Experience
+            document.getElementById('outJob').innerText = document.getElementById('inJob').value || "Job Title";
+            document.getElementById('outComp').innerText = document.getElementById('inComp').value || "Company Name";
+            document.getElementById('outExpDesc').innerText = document.getElementById('inExpDesc').value || "Roles and responsibilities...";
+
+            // Education
+            document.getElementById('outDeg').innerText = document.getElementById('inDeg').value || "Degree Name";
+            document.getElementById('outUni').innerText = document.getElementById('inUni').value || "University Name";
+
+            // Skills Logic
+            const skillsContainer = document.getElementById('outSkills');
+            const skillsValue = document.getElementById('inSkills').value;
+            skillsContainer.innerHTML = "";
+            if(skillsValue) {
+                skillsValue.split(',').forEach(skill => {
+                    if(skill.trim()) {
+                        const span = document.createElement('span');
+                        span.className = 'skill-tag';
+                        span.innerText = skill.trim();
+                        skillsContainer.appendChild(span);
+                    }
+                });
+            }
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('resume-template');
+            const opt = {
+                margin:       0,
+                filename:     'My_Resume.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
